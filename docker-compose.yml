@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: orderdb
+      POSTGRES_USER: order_user
+      POSTGRES_PASSWORD: order_pass
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - ordernet
+
+  liberty:
+    build:
+      context: .
+      dockerfile: docker-liberty/Dockerfile
+    ports:
+      - "9080:9080"
+      - "9443:9443"
+    depends_on:
+      - db
+    environment:
+      - LICENSE=accept
+    networks:
+      - ordernet
+
+volumes:
+  db-data:
+
+networks:
+  ordernet:
+    driver: bridge
